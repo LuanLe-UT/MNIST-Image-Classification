@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="So sánh CNN, Vision Transformer và ResNet18 trên MNIST">
+  <title>MNIST Model Lab</title>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="app.js?v=2" defer></script>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div class="eyebrow">IMAGE CLASSIFICATION / MNIST</div>
+      <h1>Phân loại ảnh trên tập MNIST</h1>
+      <p>Đối chiếu CNN, Vision Transformer và ResNet18 trên cùng bài toán nhận dạng chữ số viết tay.</p>
+    </header>
+    <section aria-labelledby="models-title">
+      <div class="section-head"><h2 id="models-title">Chọn mô hình</h2></div>
+      <div id="model-cards" class="cards"></div>
+    </section>
+    <section id="detail" class="detail" aria-live="polite">
+      <div class="detail-head"><div><div class="eyebrow">MODEL DETAIL</div><h2 id="detail-title"></h2></div><span id="data-status" hidden></span></div>
+      <div class="tabs" role="tablist" aria-label="Thông tin mô hình">
+        <button class="tab active" role="tab" aria-selected="true" data-tab="performance">Performance</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="configuration">Configuration</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="loss">Loss curves</button>
+      </div>
+      <div id="tab-content" class="tab-content" role="tabpanel"></div>
+      <section class="below"><div class="section-head"><h3>Confusion matrix</h3><span>TRUE LABEL ↓ &nbsp; PREDICTED →</span></div><div id="matrix" class="matrix-wrap"></div></section>
+      <section class="below"><div class="section-head"><h3>F1-score theo nhãn</h3><span>DIGITS 0–9</span></div><div id="f1-classes"></div></section>
+    </section>
+    <footer>Kết quả dựa trên epoch có validation loss thấp nhất</footer>
+  </main>
+</body>
+</html>

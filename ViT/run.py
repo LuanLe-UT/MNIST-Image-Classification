@@ -1,17 +1,19 @@
 """Train and evaluate the Vision Transformer on MNIST."""
 
 from copy import deepcopy
+from pathlib import Path
+import sys
 
 import torch
 from torch import nn
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from report import evaluate_and_export
 
 if __package__:
     from .dataset import load_mnist
-    from .evaluate import evaluate_model
     from .model import VisionTransformer
 else:
     from dataset import load_mnist
-    from evaluate import evaluate_model
     from model import VisionTransformer
 
 
@@ -20,7 +22,7 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     batch_size = 64
     epochs = 10
-    train_loader, validation_loader, test_loader, x_test_images, y_test = load_mnist(
+    train_loader, validation_loader, test_loader = load_mnist(
         batch_size=batch_size,
         patch_size=2,
     )
@@ -34,6 +36,7 @@ def main():
     best_validation_loss = float("inf")
     best_model_state = None
     epochs_without_improvement = 0
+    history = []
 
     for epoch in range(epochs):
         model.train()
@@ -67,6 +70,7 @@ def main():
                 validation_loss += loss_function(logits, labels).item() * len(patches)
         validation_loss /= validation_size
         print(f"Validation Loss: {validation_loss:.4f}")
+        history.append({"epoch": epoch + 1, "train_loss": total_loss / train_size, "validation_loss": validation_loss})
 
         if validation_loss < best_validation_loss - min_delta:
             best_validation_loss = validation_loss
@@ -81,14 +85,11 @@ def main():
     if best_model_state is not None:
         model.load_state_dict(best_model_state)
 
-    evaluate_model(
-        model,
-        test_loader,
-        device,
-        loss_function,
-        x_test_images,
-        y_test,
-    )
+    evaluate_and_export(model, test_loader, device, loss_function, "vit", {
+        "preprocessing": {"input_size": "196 patches × 4 values (from 1 × 28 × 28)", "normalization": "pixel / 255, range [0, 1]"},
+        "data": {"training": train_size, "validation": len(validation_loader.dataset), "test": len(test_loader.dataset), "classes": 10},
+        "hyperparameters": {"optimizer": "AdamW", "learning_rate": 0.001, "batch_size": batch_size, "max_epochs": epochs, "early_stopping": "patience 3, min_delta 0.001", "loss_function": "CrossEntropyLoss"},
+    }, history)
 
 
 if __name__ == "__main__":

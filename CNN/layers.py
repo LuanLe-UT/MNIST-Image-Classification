@@ -8,16 +8,6 @@ def relu(x):
     return F.relu(x)
 
 
-def relu_derivative(x):
-    return (x > 0).to(dtype=x.dtype)
-
-
-def softmax(x):
-    shifted = x - torch.max(x, dim=1, keepdim=True).values
-    exp_values = torch.exp(shifted)
-    return exp_values / torch.sum(exp_values, dim=1, keepdim=True)
-
-
 class Conv2D(nn.Module):
     def __init__(self, input_channels, output_channels, kernel_size):
         super().__init__()

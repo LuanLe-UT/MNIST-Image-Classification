@@ -67,4 +67,4 @@ def load_mnist(batch_size=64, validation_fraction=0.1, patch_size=2):
         batch_size=batch_size,
         shuffle=False,
     )
-    return train_loader, validation_loader, test_loader, x_test_images, y_test
+    return train_loader, validation_loader, test_loader
